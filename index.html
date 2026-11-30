@@ -38,7 +38,7 @@
   --line:rgba(52,76,61,.14);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:hidden}
 body{
   margin:0;
   font-family:"Inter",system-ui,sans-serif;
@@ -54,6 +54,25 @@ body{
 button,[role="button"],a.btn{min-height:44px}
 img,video{display:block;max-width:100%}
 a{-webkit-tap-highlight-color:transparent}
+
+/* ---------- FX: feixes de luz + partículas de brilho (verde) ---------- */
+.fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.beam{
+  position:absolute;top:-25%;height:150%;border-radius:50%;
+  background:linear-gradient(90deg,transparent,rgba(201,216,188,.45),rgba(230,238,221,.6),rgba(201,216,188,.45),transparent);
+  filter:blur(22px);
+}
+.beam-1{left:4%;width:180px;opacity:.5;animation:beamSway 11s ease-in-out infinite alternate}
+.beam-2{right:0;width:120px;opacity:.38;animation:beamSway 14s ease-in-out infinite alternate-reverse}
+@keyframes beamSway{from{transform:rotate(14deg) translateX(-14px)}to{transform:rotate(21deg) translateX(18px)}}
+.fx-dot{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(circle,#f6fbef 0%,rgba(201,216,188,.95) 38%,rgba(130,150,114,0) 72%);
+  box-shadow:0 0 10px 2px rgba(201,216,188,.5);
+  animation:twinkle var(--d,3.4s) ease-in-out var(--dl,0s) infinite, drift var(--dd,10s) ease-in-out var(--dl,0s) infinite alternate;
+}
+@keyframes twinkle{0%,100%{opacity:.12;transform:scale(.65)}50%{opacity:.95;transform:scale(1.15)}}
+@keyframes drift{from{translate:0 0}to{translate:7px -16px}}
 
 /* ---------- LOADER ---------- */
 .loader{
@@ -100,8 +119,10 @@ a{-webkit-tap-highlight-color:transparent}
 
 /* ---------- PAGE ---------- */
 .page{
+  position:relative;z-index:1;
   max-width:480px;margin:0 auto;
   padding:16px 20px calc(34px + env(safe-area-inset-bottom));
+  overflow-x:hidden;overflow-x:clip;
 }
 
 /* header */
@@ -301,7 +322,8 @@ footer p{margin:8px auto 0;max-width:360px;font-size:12.5px;line-height:1.65;col
 footer .f-addr{font-weight:600;color:var(--evergreen)}
 
 @media (prefers-reduced-motion: reduce){
-  .marquee,.btn,.btn-inner::after{animation:none !important}
+  .marquee,.btn,.btn-inner::after,.beam,.fx-dot{animation:none !important}
+  .fx-dot{opacity:.35}
   .leque-item,.leque-box,.leque-progress i{transition-duration:.01s}
   html{scroll-behavior:auto}
 }
@@ -318,6 +340,13 @@ footer .f-addr{font-weight:600;color:var(--evergreen)}
     <div class="loader-bar"><i id="loaderBar"></i></div>
   </div>
   <button class="loader-skip" id="loaderSkip" type="button">Pular</button>
+</div>
+
+<!-- FX: feixes de luz + partículas -->
+<div class="fx" aria-hidden="true">
+  <div class="beam beam-1"></div>
+  <div class="beam beam-2"></div>
+  <div id="fxDots"></div>
 </div>
 
 <main class="page">
@@ -404,6 +433,23 @@ footer .f-addr{font-weight:600;color:var(--evergreen)}
 (function(){
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- FX: partículas de brilho ---------- */
+  (function(){
+    var box = document.getElementById("fxDots");
+    if(!box) return;
+    var html = "", COUNT = 24;
+    for(var i = 0; i < COUNT; i++){
+      var size = (3 + Math.random() * 4.5).toFixed(1);
+      var left = (Math.random() * 98).toFixed(1);
+      var top = (Math.random() * 98).toFixed(1);
+      var dur = (2.4 + Math.random() * 2.4).toFixed(2);
+      var drift = (7 + Math.random() * 6).toFixed(2);
+      var delay = (-Math.random() * 5).toFixed(2);
+      html += '<span class="fx-dot" style="left:' + left + '%;top:' + top + '%;width:' + size + 'px;height:' + size + 'px;--d:' + dur + 's;--dd:' + drift + 's;--dl:' + delay + 's"></span>';
+    }
+    box.innerHTML = html;
+  })();
 
   /* ---------- LOADER ---------- */
   var loader = document.getElementById("loader");
